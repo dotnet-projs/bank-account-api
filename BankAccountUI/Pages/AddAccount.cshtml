@@ -1,0 +1,256 @@
+@page
+@model BankAccountUI.Pages.BankAccountsModel
+@{
+    ViewData["Title"] = "Bank Accounts";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="text-primary">
+                    <i class="fas fa-university me-2"></i>Bank Accounts
+                </h1>
+                <a asp-page="/AddAccount" class="btn btn-primary">
+                    <i class="fas fa-plus-circle me-1"></i>Add New Account
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <!-- Search Input -->
+                        <div class="col-md-4">
+                            <label for="searchTerm" class="form-label">
+                                <i class="fas fa-search me-1"></i>Search Accounts
+                            </label>
+                            <input asp-for="SearchTerm" class="form-control" placeholder="Search by name or account number..." />
+                        </div>
+
+                        <!-- Date Filter -->
+                        <div class="col-md-4">
+                            <label for="filterOption" class="form-label">
+                                <i class="fas fa-calendar me-1"></i>Filter by Date
+                            </label>
+                            <select asp-for="FilterOption" class="form-select">
+                                <option value="all">All Accounts</option>
+                                <option value="today">Created Today</option>
+                                <option value="this-week">Created This Week</option>
+                            </select>
+                        </div>
+
+                        <!-- Filter Buttons -->
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-filter me-1"></i>Apply Filters
+                            </button>
+                            <a asp-page="/BankAccounts" class="btn btn-outline-secondary">
+                                <i class="fas fa-undo me-1"></i>Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-list-alt me-1"></i>Total Accounts
+                    </h5>
+                    <h3 class="text-primary">@Model.GetTotalAccounts()</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title text-info">
+                        <i class="fas fa-filter me-1"></i>Filtered Results
+                    </h5>
+                    <h3 class="text-info">@Model.GetFilteredCount()</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title text-success">
+                        <i class="fas fa-dollar-sign me-1"></i>Total Balance
+                    </h5>
+                    <h3 class="text-success">@Model.GetTotalBalance().ToString("C")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title text-warning">
+                        <i class="fas fa-calendar-day me-1"></i>Created Today
+                    </h5>
+                    <h3 class="text-warning">@Model.GetTodayAccountsCount()</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Filters Display -->
+    @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) || Model.FilterOption != "all")
+    {
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Active Filters:</strong>
+                    @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+                    {
+                        <span class="badge bg-primary me-2">Search: "@Model.SearchTerm"</span>
+                    }
+                    @if (Model.FilterOption == "today")
+                    {
+                        <span class="badge bg-warning me-2">Created Today</span>
+                    }
+                    @if (Model.FilterOption == "this-week")
+                    {
+                        <span class="badge bg-info me-2">Created This Week</span>
+                    }
+                    <span class="text-muted">Showing @Model.GetFilteredCount() of @Model.GetTotalAccounts() accounts</span>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Bank Accounts Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>Account Details
+                        @if (Model.FilterOption == "today")
+                        {
+                            <span class="badge bg-warning ms-2">Today's Accounts</span>
+                        }
+                        else if (Model.FilterOption == "this-week")
+                        {
+                            <span class="badge bg-info ms-2">This Week's Accounts</span>
+                        }
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.FilteredBankAccounts.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col">
+                                            <i class="fas fa-hashtag me-1"></i>Account Number
+                                        </th>
+                                        <th scope="col">
+                                            <i class="fas fa-user me-1"></i>Account Holder
+                                        </th>
+                                        <th scope="col">
+                                            <i class="fas fa-dollar-sign me-1"></i>Balance
+                                        </th>
+                                        <th scope="col">
+                                            <i class="fas fa-calendar me-1"></i>Created Date
+                                        </th>
+                                        <th scope="col" class="text-center">
+                                            <i class="fas fa-cogs me-1"></i>Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var account in Model.FilteredBankAccounts)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-secondary">@account.AccountNumber</span>
+                                            </td>
+                                            <td>
+                                                <strong>@account.AccountHolderName</strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-success fs-6">@account.Balance.ToString("C")</span>
+                                            </td>
+                                            <td>
+                                                @account.CreatedDate.ToString("MMM dd, yyyy")
+                                                @if (account.CreatedDate.Date == DateTime.Today)
+                                                {
+                                                    <span class="badge bg-warning text-dark ms-1">Today</span>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                <button class="btn btn-sm btn-outline-primary" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-warning" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No accounts found</h5>
+                            <p class="text-muted">
+                                @if (Model.FilterOption == "today")
+                                {
+                                    <span>No accounts were created today.</span>
+                                }
+                                else if (Model.FilterOption == "this-week")
+                                {
+                                    <span>No accounts were created this week.</span>
+                                }
+                                else if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+                                {
+                                    <span>Try adjusting your search criteria.</span>
+                                }
+                                else
+                                {
+                                    <span>Create your first bank account to get started.</span>
+                                }
+                            </p>
+                            <a asp-page="/AddAccount" class="btn btn-primary">
+                                <i class="fas fa-plus-circle me-1"></i>Add New Account
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-submit form when filter dropdown changes
+        document.getElementById('FilterOption').addEventListener('change', function() {
+            this.form.submit();
+        });
+
+        // Highlight today's accounts
+        document.addEventListener('DOMContentLoaded', function() {
+            const todayBadges = document.querySelectorAll('.badge:contains("Today")');
+            todayBadges.forEach(badge => {
+                badge.closest('tr').style.backgroundColor = '#fff3cd';
+            });
+        });
+    </script>
+}
